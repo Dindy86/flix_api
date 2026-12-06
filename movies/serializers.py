@@ -29,17 +29,17 @@ class MovieStatsSerializer(serializers.Serializer):
     average_stars = serializers.FloatField()
 
 
-class MovieListDetailSerializer(serializers.Serializer):
+class MovieListDetailSerializer(serializers.ModelSerializer):
     genre = GenreSerializer()
     actors = ActorSerializer(many=True)
     rate = serializers.SerializerMethodField(read_only=True)
 
     class Meta:
         model = Movie
-        fields = ['id', 'title', 'genre', 'actors', 'release_date', 'rate', 'resume', 'first_name',]
+        fields = ['id', 'title', 'genre', 'actors', 'release_date', 'rate', 'resume']
 
     def get_rate(self, obj):
         rate = obj.reviews.aggregate(Avg('stars'))['stars__avg']
         if rate:
-            return rate
+            return round(rate, 1)
         return None
